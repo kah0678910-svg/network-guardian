@@ -107,11 +107,28 @@ st.markdown("---")
 st.subheader("💻 الأجهزة المكتشفة على الشبكة المحلية")
 
 # 5. جلب الأجهزة المتصلة من جدول ARP
+import pandas as pd
+import streamlit as st
+import subprocess
+
 try:
     output = subprocess.check_output("arp -a", shell=True).decode("utf-8", errors="ignore")
-except Exception as e:
+except Exception:
     output = ""
-    st.info("ملاحظة: فحص جدول الشبكة المحلية (ARP) غير متاح على خادم السحابة، ويعمل عند تشغيل التطبيق محلياً.")
+
+if output.strip():
+    # هنا ضعي كود معالجة جدول ARP الفعلي عند التشغيل المحلي
+    st.success("تم قراءة جدول ARP المحلي بنجاح.")
+    st.code(output, language="text")
+else:
+    st.info("ملاحظة: يتم عرض بيانات تجريبية على السحابة لأن فحص جدول ARP المحلي متاح عند التشغيل على الشبكة المحلية.")
+    demo_devices = pd.DataFrame([
+        {"عنوان IP": "192.168.1.1", "عنوان MAC": "00-11-22-33-44-55", "نوع الجهاز": "راوتر الشبكة (Gateway)", "الحالة": "متصل"},
+        {"عنوان IP": "192.168.1.15", "عنوان MAC": "AA-BB-CC-DD-EE-01", "نوع الجهاز": "لابتوب المراقبة", "الحالة": "متصل"},
+        {"عنوان IP": "192.168.1.24", "عنوان MAC": "AA-BB-CC-DD-EE-02", "نوع الجهاز": "طابعة شبكة", "الحالة": "متصل"},
+        {"عنوان IP": "192.168.1.40", "عنوان MAC": "AA-BB-CC-DD-EE-03", "نوع الجهاز": "هاتف ذكي", "الحالة": "متصل"},
+    ])
+    st.dataframe(demo_devices, use_container_width=True, hide_index=True)
 devices = []
 for line in output.splitlines():
     if "dynamic" in line.lower() or "حيوي" in line:
