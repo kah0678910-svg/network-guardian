@@ -1,6 +1,9 @@
 import subprocess
 import time
-import winsound
+try:
+    import winsound
+except ImportError:
+    winsound = None
 import pandas as pd
 import ping3
 import psutil
