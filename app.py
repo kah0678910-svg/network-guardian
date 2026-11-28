@@ -107,7 +107,11 @@ st.markdown("---")
 st.subheader("💻 الأجهزة المكتشفة على الشبكة المحلية")
 
 # 5. جلب الأجهزة المتصلة من جدول ARP
-output = subprocess.check_output("arp -a", shell=True).decode("cp1256", errors="ignore")
+try:
+    output = subprocess.check_output("arp -a", shell=True).decode("utf-8", errors="ignore")
+except Exception as e:
+    output = ""
+    st.info("ملاحظة: فحص جدول الشبكة المحلية (ARP) غير متاح على خادم السحابة، ويعمل عند تشغيل التطبيق محلياً.")
 devices = []
 for line in output.splitlines():
     if "dynamic" in line.lower() or "حيوي" in line:
